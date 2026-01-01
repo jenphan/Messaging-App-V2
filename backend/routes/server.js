@@ -7,6 +7,8 @@ const authMiddleware = require('../middleware/authMiddleware');
 
 router.post('/create', authMiddleware, serverController.createServer);
 
+router.post('/join', authMiddleware, serverController.joinServer);
+
 router.get('/public', authMiddleware, serverController.getPublicServers);
 
 router.get('/user', authMiddleware, serverController.getUserServers);

@@ -58,3 +58,33 @@ exports.getPublicServers = (req, res) => {
         }
     )
 }
+
+exports.joinServer = (req, res) => {
+    const userId = req.user.id;
+    const { serverId, inviteCode } = req.body;
+
+    if (!serverId && !inviteCode) return res.status(400).json({ error: 'server or invite code is required' });
+    const query = serverId
+        ? `SELECT * FROM servers WHERE id = ?`
+        : `SELECT * FROM servers WHERE inviteCode = ?`;
+    
+        db.get(query, [serverId || inviteCode], (err, server) => {
+            if (err || !server) return res.status(404).json({ error: 'server not found' });
+
+            db.get(
+                `SELECT * FROM serverMembers WHERE serverId = ? AND userId = ?`, [server.id, userId],
+                (err, member) => {
+                    if (member) return res.status(400).json({ error: 'already a member of the server' });
+
+                    db.run(
+                        `INSERT INTO serverMembers (serverId, userId, role) VALUES (?, ?, 'member')`, [server.id, userId],
+                        function(err) {
+                            if (err) return res.status(500).json({ error: err.message });
+                            res.json({ message: `joined server ${server.name}!`, name: server.name, id: server.id });
+                        }
+                    );
+                }
+            );
+        }
+    );
+};

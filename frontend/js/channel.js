@@ -35,12 +35,16 @@ function fetchChannels(serverId) {
             li.onclick = () => enterChannel(channel);
             list.appendChild(li);
         });
+
+        document.getElementById('createChannelDiv').style.display = 'block';
     });
 }
 
 function enterChannel(channel) {
     currentChannel = channel;
+
     document.getElementById('channelView').style.display = 'block';
     document.getElementById('currentChannelName').innerText = channel.name;
+    
     fetchMessages();
 }

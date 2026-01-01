@@ -9,22 +9,39 @@
 <body>
     <h1>Messaging App</h1>
 
-    <div id="auth">
-        <h2>Register/Login</h2>
-        <input id="username" placeholder="Username" />
-        <input id="email" placeholder="Email" />
-        <input id="birthday" placeholder="MM-DD-YYYY" />
-        <input id="password" type="password" placeholder="Password" />
+    <div id="authChoice">
+        <button onclick="showRegister()">Register</button>
+        <button onclick="showLogin()">Login</button>
+    </div>
+
+    <div id="registerForm" style="display:none">
+        <h2>Register</h2>
+        <input id="regUsername" placeholder="Username" />
+        <input id="regEmail" placeholder="Email" />
+        <input id="regBirthday" placeholder="MM-DD-YYYY" />
+        <input id="regPassword" type="password" placeholder="Password" />
         <button onclick="register()">Register</button>
+        <button onclick="showLogin()">Back to Login</button>
+    </div>
+
+    <div id="loginForm" style="display:none">
+        <h2>Login</h2>
+        <input id="loginUsername" placeholder="Username" />
+        <input id="loginPassword" type="password" placeholder="Password" />
         <button onclick="login()">Login</button>
+        <button onclick="showRegister()">Back to Register</button>
     </div>
 
     <div id="main" style="display:none">
         <h2>Welcome <span id="displayName"></span></h2>
         <button onclick="logout()">Logout</button>
 
+        <h3>Public Servers</h3>
+        <ul id="publicServerList"></ul>
+        <button onclick="joinServerByCode()">Join Via Invite Code</button>
+
         <h3>Your Servers</h3>
-        <ul id="serverList"></ul>
+        <ul id="userServerList"></ul>
 
         <h3>Create Server</h3>
         <input id="serverName" placeholder="Server Name"/>
@@ -39,7 +56,7 @@
             <h4>Channels</h4>
             <ul id="channelList"></ul>
 
-            <div id="createChannelDiv">
+            <div id="createChannelDiv" style="display:none">
                 <input id="channelName" placeholder="Channel Name"/>
                 <button onclick="createChannel()">Create Channel</button>
             </div>
