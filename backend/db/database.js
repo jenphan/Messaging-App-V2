@@ -11,7 +11,7 @@ const db = new sqlite3.Database(path.join(__dirname, 'messaging-app-v2.db'), (er
     }
 });
 
-db.seralize(() => {
+db.serialize(() => {
     // users table
     db.run(`
         CREATE TABLE IF NOT EXISTS users (
@@ -26,7 +26,7 @@ db.seralize(() => {
             statusText TEXT,
             statusEmoji TEXT,
             createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-            updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updatedAt DATETIME
         )
     `);
 
@@ -37,10 +37,10 @@ db.seralize(() => {
             userId INTEGER,
             friendId INTEGER,
             status TEXT,
-            FOREIGN KEY(userId) REFERENCES users(id),
-            FOREIGN KEY(friendId) REFERENCES users(id),
             createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-            updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updatedAt DATETIME,
+            FOREIGN KEY(userId) REFERENCES users(id),
+            FOREIGN KEY(friendId) REFERENCES users(id)
         )
     `);
 
@@ -52,9 +52,9 @@ db.seralize(() => {
             isPublic INTEGER,
             inviteCode TEXT,
             ownerId INTEGER,
-            FOREIGN KEY(ownerId) REFERENCES users(id),
             createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-            updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updatedAt DATETIME,
+            FOREIGN KEY(ownerId) REFERENCES users(id)
         )
     `);
 
@@ -65,10 +65,10 @@ db.seralize(() => {
             serverId INTEGER,
             userId INTEGER,
             role TEXT,
-            FOREIGN KEY(serverId) REFERENCES servers(id),
-            FOREIGN KEY(userId) REFERENCES users(id),
             createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-            updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updatedAt DATETIME,
+            FOREIGN KEY(serverId) REFERENCES servers(id),
+            FOREIGN KEY(userId) REFERENCES users(id)
         )
     `);
 
@@ -78,9 +78,9 @@ db.seralize(() => {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             serverId INTEGER,
             name TEXT,
-            FOREIGN KEY(serverId) REFERENCES servers(id),
             createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-            updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updatedAt DATETIME,
+            FOREIGN KEY(serverId) REFERENCES servers(id)
         )
     `);
 
@@ -89,12 +89,37 @@ db.seralize(() => {
         CREATE TABLE IF NOT EXISTS messages (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             channelId INTEGER,
+            conversationId INTEGER,
             senderId INTEGER,
             content TEXT,
             createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-            updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updatedAt DATETIME,
             FOREIGN KEY(channelId) REFERENCES channels(id),
-            FOREIGN KEY(senderId) REFERENCES users(id),
+            FOREIGN KEY(conversationId) REFERENCES conversations(id),
+            FOREIGN KEY(senderId) REFERENCES users(id)
+        )
+    `);
+
+    // conversation (group chat) table
+    db.run(`
+        CREATE TABLE IF NOT EXISTS conversations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            isGroup INTEGER,
+            createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updatedAt DATETIME
+        )
+    `);
+
+    // conversation (group chat) table
+    db.run(`
+        CREATE TABLE IF NOT EXISTS conversationMembers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            conversationId INTEGER,
+            userId INTEGER,
+            createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updatedAt DATETIME,
+            FOREIGN KEY(conversationId) REFERENCES conversations(id),
+            FOREIGN KEY(userId) REFERENCES users(id)
         )
     `);
 });

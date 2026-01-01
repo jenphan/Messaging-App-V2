@@ -1,0 +1,12 @@
+// backend/routes/server.js - handles server management
+
+const express = require('express');
+const router = express.Router();
+const serverController = require('../controllers/serverController');
+const authMiddleware = require('../middleware/authMiddleware');
+
+router.post('/create', authMiddleware, serverController.createServer);
+
+router.get('/public', authMiddleware, serverController.getPublicServers);
+
+module.exports = router;

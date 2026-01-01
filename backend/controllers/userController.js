@@ -10,7 +10,7 @@ exports.updateDisplayName = (req, res) => {
 
     const query = `UPDATE users SET displayName = ? WHERE id = ?`;
     db.run(query, [displayName, userId], function(err) {
-        if (err) return res.status(500).json({ error: 'error with database' });
+        if (err) return res.status(500).json({ error: 'error with database in userController' });
         res.json({ message: 'display name was updated successfully!' });
     });
 }

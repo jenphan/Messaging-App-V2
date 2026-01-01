@@ -1,9 +1,10 @@
 // backend/middleware/authMiddleware.js - verifies jwt tokens for routes
 
 const jwt = require('jsonwebtoken');
-const SECRET_KEY = '';
+const SECRET_KEY = 'fallback';
 
 module.exports = (req, res, next) => {
+    console.log('Authorization header:', req.headers['authorization']);
     const authHeader = req.headers['authorization'];
     if (!authHeader) return res.status(401).json({ error: 'no token was provided' });
 
