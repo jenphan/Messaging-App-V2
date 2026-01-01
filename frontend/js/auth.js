@@ -1,12 +1,5 @@
 // frontend/js/auth.js - handle login and registration
 
-let token = '';
-let username = '';
-let currentServer = null;
-let currentChannel = null;
-
-window.$ = id => document.getElementById(id);
-
 function showRegister() {
     $('authChoice').style.display = 'none';
     $('loginForm').style.display = 'none';

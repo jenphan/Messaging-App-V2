@@ -1,60 +1,34 @@
 // frontend/js/server.js - handle server creation
 
-const $ = id => document.getElementById(id);
+async function fetchServers() {
+    const userServers = await apiFetch('/api/server/user');
+    const publicServers = await apiFetch('/api/server/public');
 
-function createServer() {
-    const name = $('serverName').value;
-    const isPublic = $('serverPublic').checked;
+    const userList = $('userServerList');
+    userList.innerHTML = '';
+    userServers.forEach(server => appendServerToList(userList, server));
 
-    fetch('http://localhost:3000/api/server/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-        body: JSON.stringify({ name, isPublic })
-    })
-    .then(res => res.json())
-    .then(data => {
-        if(data.error) return alert(data.error);
-        alert(`Server has been created! Invite code: ${data.inviteCode}`);
-        fetchServers();
-    });
+    const publicList = $('publicServerList');
+    publicList.innerHTML = '';
+    publicServers.forEach(server => appendServerToList(publicList, server, true));
 }
 
-window.fetchServers = function() {
-    fetch('http://localhost:3000/api/server/user', {
-        headers: {'Authorization': 'Bearer ' + token}
-    })
-    .then(res => res.json())
-    .then(servers => {
-        const list = $('userServerList');
-        list.innerHTML = '';
-        servers.forEach(server => {
-            const li = document.createElement('li');
-            li.innerText = server.name + ' (ID: ' + server.id + ')';
-            li.style.cursor = 'pointer';
-            li.onclick = () => enterServer(server);
-            list.appendChild(li);
-        });
-    });
+function appendServerToList(lists, server, isPublic = false) {
+    const li = document.createElement('li');
+    li.innerText = server.name + ' (ID: ' + server.id + ')';
+    li.style.cursor = 'pointer';
+    li.onclick = () => isPublic ? joinServerById(server.id) : enterServer(server);
+    lists.appendChild(li);
+}
 
-    fetch('http://localhost:3000/api/server/public', {
-        headers: {'Authorization': 'Bearer ' + token}
-    })
-    .then(res => res.json())
-    .then(servers => {
-        const list = $('publicServerList');
-        list.innerHTML = '';
-        servers.forEach(server => {
-            const li = document.createElement('li');
-            li.innerText = server.name + ' (ID: ' + server.id + ')';
-            li.style.cursor = 'pointer';
-            li.onclick = () => {
-                if(confirm(`Do you want to join ${server.name}?`)) {
-                    joinServerById(server.id);
-                }
-            }
-            list.appendChild(li);
-        });
-    })
+async function createServer() {
+    const name = $('serverName').value;
+    const isPublic = $('serverPublic').checked;
+    const res = await apiFetch('/api/server/create', { method: 'POST', body: JSON.stringify({ name, isPublic })});
+
+    if(res.error) return alert(res.error);
+    alert(`Server has been created! Invite code: ${res.inviteCode}`);
+    fetchServers();
 }
 
 function enterServer(server) {
@@ -69,33 +43,29 @@ function enterServer(server) {
     fetchChannels(server.id);
 }
 
-function joinServerById(serverId) {
-    fetch('http://localhost:3000/api/server/join', {
+async function joinServerById(serverId) {
+    const res = await apiFetch('/api/server/join', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
         body: JSON.stringify({ serverId })
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.error) return alert(data.error);
-        alert(`Successfully joined server ${data.name}`);
-        fetchServers();
     });
+
+    if (res.error) return alert(res.error);
+    
+    alert(`Successfully joined server ${res.name}`);
+    fetchServers();
 }
 
-function joinServerByCode() {
+async function joinServerByCode() {
     const inviteCode = prompt("Enter the invite code: ");
     if (!inviteCode) return;
 
-    fetch('http://localhost:3000/api/server/join', {
+    const res = await apiFetch('/api/server/join', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
         body: JSON.stringify({ inviteCode })
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.error) return alert(data.error);
-        alert(`Successfully joined server ${data.name}`);
-        fetchServers();
     });
+
+    if (res.error) return alert(res.error);
+
+    alert(`Successfully joined server ${res.name}`);
+    fetchServers();
 }

@@ -7,16 +7,15 @@ exports.sendMessage = (req, res) => {
     const senderId = req.user.id;
 
     if (!content) return res.status(400).json({ error: 'the message is empty '});
-
-    if (!channelId && !conversationId) {
-        return res.status(400).json({ error: 'no destination was specified' });
-    }
+    if (!channelId && !conversationId) return res.status(400).json({ error: 'no destination was specified' });
 
     db.run(
-        `INSERT INTO messages (channelId, conversationId, senderId, content)
-        VALUES (?, ?, ?, ?)`,
+        `INSERT INTO messages (channelId, conversationId, senderId, content) VALUES (?, ?, ?, ?)`,
         [channelId || null, conversationId || null, senderId, content],
-        () => res.json({ message: 'message was sent!' })
+        function (err) {
+            if (err) return res.status(500).json({ error: 'failed to send message' });
+            res.json({ message: 'message was sent!', id: this.lastID });
+        }
     );
 }
 
@@ -29,12 +28,8 @@ exports.getChannelMessages = (req, res) => {
         JOIN users ON messages.senderId = users.id
         WHERE channelId = ?
         ORDER BY messages.createdAt ASC`,
-        [channelId],
-        (err, rows) => {
-            if (err) {
-                console.error('error with database in messageController: ', err.message);
-                return res.status(500).json({ error: 'error with database in messageController: ' + err.message});
-            }
+        [channelId], (err, rows) => {
+            if (err) return res.status(500).json({ error: 'failed to fetch messages' });
             res.json(rows);
         }
     );
