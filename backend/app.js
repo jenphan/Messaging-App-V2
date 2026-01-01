@@ -13,6 +13,8 @@ const userRoutes = require('./routes/user');
 const app = express();
 const PORT = 3000;
 
+const path = require('path');
+
 app.use(cors());            
 app.use(express.json());
 
@@ -22,9 +24,11 @@ app.use('/api/channel', channelRoutes);
 app.use('/api/message', messageRoutes);
 app.use('/api/user', userRoutes);
 
+app.use(express.static(path.join(__dirname, '../frontend')));
+
 app.get('/', (req, res) => {
-    res.send('messaging app api is running!');
-})
+    res.sendFile(path.join(__dirname, '../frontend/index.html'));
+});
 
 app.listen(PORT, () => {
     console.log(`server is running on http://localhost:${PORT} !`);

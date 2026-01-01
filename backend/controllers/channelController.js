@@ -24,3 +24,15 @@ exports.createChannel = (req, res) => {
         }
     );
 };
+
+exports.listChannels = (req, res) => {
+    const serverId = req.params.serverId;
+    db.all(
+        `SELECT * FROM channels WHERE serverId = ?`,
+        [serverId],
+        (err, rows) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json(rows);
+        }
+    );
+};

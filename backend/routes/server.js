@@ -9,4 +9,6 @@ router.post('/create', authMiddleware, serverController.createServer);
 
 router.get('/public', authMiddleware, serverController.getPublicServers);
 
+router.get('/user', authMiddleware, serverController.getUserServers);
+
 module.exports = router;

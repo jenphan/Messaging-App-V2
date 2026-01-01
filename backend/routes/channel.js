@@ -7,4 +7,6 @@ const authMiddleware = require('../middleware/authMiddleware');
 
 router.post('/create', authMiddleware, channelController.createChannel);
 
+router.get('/list/:serverId', authMiddleware, channelController.listChannels);
+
 module.exports = router;

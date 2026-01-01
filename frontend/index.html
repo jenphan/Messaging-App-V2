@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messaging App</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h1>Messaging App</h1>
+
+    <div id="auth">
+        <h2>Register/Login</h2>
+        <input id="username" placeholder="Username" />
+        <input id="email" placeholder="Email" />
+        <input id="birthday" placeholder="MM-DD-YYYY" />
+        <input id="password" type="password" placeholder="Password" />
+        <button onclick="register()">Register</button>
+        <button onclick="login()">Login</button>
+    </div>
+
+    <div id="main" style="display:none">
+        <h2>Welcome <span id="displayName"></span></h2>
+        <button onclick="logout()">Logout</button>
+
+        <h3>Your Servers</h3>
+        <ul id="serverList"></ul>
+
+        <h3>Create Server</h3>
+        <input id="serverName" placeholder="Server Name"/>
+        <label>
+            Public <input id="serverPublic" type="checkbox"/>
+        </label>
+        <button onclick="createServer()">Create Server</button>
+
+        <div id="serverView" style="display:none">
+            <h3>Server: <span id="currentServerName"></span></h3>
+
+            <h4>Channels</h4>
+            <ul id="channelList"></ul>
+
+            <div id="createChannelDiv">
+                <input id="channelName" placeholder="Channel Name"/>
+                <button onclick="createChannel()">Create Channel</button>
+            </div>
+
+            <div id="channelView" style="display:none">
+                <h4>Channel: <span id="currentChannelName"></span></h4>
+                <input id="messageContent" placeholder="Message"/>
+                <button onclick="sendMessage()">Send Message</button>
+                <ul id="messageList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/server.js"></script>
+    <script src="js/channel.js"></script>
+    <script src="js/message.js"></script>
+</body>
+</html>

@@ -31,6 +31,21 @@ exports.createServer = (req, res) => {
     )
 }
 
+exports.getUserServers = (req, res) => {
+    const userId = req.user.id;
+    db.all(
+        `SELECT servers.id, servers.name
+        FROM servers
+        JOIN serverMembers ON servers.id = serverMembers.serverId
+        WHERE serverMembers.userId = ?`,
+        [userId],
+        (err, rows) => {
+            if(err) return res.status(500).json({ error: err.message });
+            res.json(rows);
+        }
+    )
+}
+
 exports.getPublicServers = (req, res) => {
     db.all(
         `SELECT id, name FROM servers WHERE isPublic = 1`,
